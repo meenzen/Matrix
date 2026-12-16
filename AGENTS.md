@@ -117,6 +117,9 @@ obvious:
   (Terminal.Gui does): the SDK can complete a future while another one is polled, on the polling thread, the inlined
   continuation then calls into the SDK from within the first call and deadlocks. The TUI client moves every SDK call to
   the thread pool (`ThreadPoolHop`).
+- Terminal.Gui only runs continuations posted to its `SynchronizationContext` when the main loop runs on the thread that
+  called `Init`, an `await` before `Run` can move it to another thread. `TuiClient.Run` runs every window on the calling
+  thread and blocks for the SDK work between two windows.
 - Async methods taking a progress listener get a `…Async` helper with an optional `IProgress<T>` (hand written, the
   listener calls `ProgressReporter<T>.Report`). Listeners must never throw into the SDK, an exception becomes a Rust
   panic.
