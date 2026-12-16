@@ -36,7 +36,7 @@ public sealed class TuiClientRunner : IAsyncDisposable
 
         TaskCompletionSource<IApplication> started = new(TaskCreationOptions.RunContinuationsAsynchronously);
         CancellationTokenSource stop = new();
-        Task completion = Task.Run(async () =>
+        Task completion = Task.Run(() =>
         {
             try
             {
@@ -44,7 +44,7 @@ public sealed class TuiClientRunner : IAsyncDisposable
                 app.Driver!.SetScreenSize(120, 30);
                 started.SetResult(app);
                 // runs the main loop on this thread until the client exits, like Program.cs does
-                await TuiClient.RunAsync(app, options, settings, stop.Token);
+                TuiClient.Run(app, options, settings, stop.Token);
             }
             catch (Exception e)
             {
@@ -196,6 +196,9 @@ public sealed class TuiClientRunner : IAsyncDisposable
     private async Task<T> OnMainLoopAsync<T>(Func<T> action)
     {
         TaskCompletionSource<T> result = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        // InvokeAsync cancels the dispatch when a session ends, Invoke keeps it for the next one: the tests read the
+        // screen while the client switches from the login to the chat window
+#pragma warning disable VSTHRD103
         _app.Invoke(() =>
         {
             try
@@ -207,6 +210,7 @@ public sealed class TuiClientRunner : IAsyncDisposable
                 result.SetException(e);
             }
         });
+#pragma warning restore VSTHRD103
         return await result.Task.WaitAsync(Timeout, _stop.Token);
     }
 

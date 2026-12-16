@@ -29,8 +29,4 @@ LoginOptions options = LoginOptions.Parse(args);
 MatrixSdk.Initialize(new MatrixSdkOptions { LogDirectory = Path.Join(options.DataDirectory, "logs") });
 
 using IApplication app = Application.Create().Init();
-await TuiClient.RunAsync(
-    app,
-    options,
-    new ClientSettings { NotificationsEnabled = !args.Contains("--no-notifications") }
-);
+TuiClient.Run(app, options, new ClientSettings { NotificationsEnabled = !args.Contains("--no-notifications") });
