@@ -62,7 +62,7 @@ public sealed class OpenedRoom : IAsyncDisposable
     /// <summary>
     /// The names of the users who are typing, without the own user.
     /// </summary>
-    public IReadOnlyList<string> TypingUsers => [.. _typing.Select(NameOf)];
+    public IReadOnlyList<string> GetTypingUsers() => [.. _typing.Select(NameOf)];
 
     /// <summary>
     /// Whether the timeline reached the start of the room, there is nothing left to load.

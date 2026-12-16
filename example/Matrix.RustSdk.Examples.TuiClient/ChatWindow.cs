@@ -602,7 +602,7 @@ public sealed partial class ChatWindow : Window, IAsyncDisposable
         {
             parts.Add($"replying to {reply.SenderName}: {Preview(reply)} (Esc in normal mode cancels)");
         }
-        IReadOnlyList<string> typing = _room?.TypingUsers ?? [];
+        IReadOnlyList<string> typing = _room?.GetTypingUsers() ?? [];
         if (typing.Count > 0)
         {
             parts.Add(

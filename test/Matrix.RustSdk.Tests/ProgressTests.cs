@@ -25,18 +25,16 @@ public class ProgressTests(Homeserver homeserver)
 
         // Act
         string uri = await client.UploadMediaAsync("application/octet-stream", data, progress);
-        int reportedWhenCompleted = progress.Values.Count;
+        List<TransmissionProgress> values = progress.GetValues();
 
         // Assert
         await Assert.That(uri).StartsWith("mxc://");
-        await Assert.That(progress.Values).IsNotEmpty();
-        await Assert.That(progress.Values.All(value => value.Current <= value.Total)).IsTrue();
-        await Assert
-            .That(progress.Values.Zip(progress.Values.Skip(1)).All(pair => pair.First.Current <= pair.Second.Current))
-            .IsTrue();
+        await Assert.That(values).IsNotEmpty();
+        await Assert.That(values.All(value => value.Current <= value.Total)).IsTrue();
+        await Assert.That(values.Zip(values.Skip(1)).All(pair => pair.First.Current <= pair.Second.Current)).IsTrue();
         // the SDK reports until the request is dropped, the helper stops at the completion
         await Task.Delay(TimeSpan.FromMilliseconds(200));
-        await Assert.That(progress.Values.Count).IsEqualTo(reportedWhenCompleted);
+        await Assert.That(progress.GetValues().Count).IsEqualTo(values.Count);
     }
 
     [Test]
@@ -71,8 +69,8 @@ public class ProgressTests(Homeserver homeserver)
 
         // Assert
         await Assert.That(key).IsNotEmpty();
-        await Assert.That(progress.Values).IsNotEmpty();
-        await Assert.That(progress.Values[0]).IsTypeOf<EnableRecoveryProgress.Starting>();
+        await Assert.That(progress.GetValues()).IsNotEmpty();
+        await Assert.That(progress.GetValues()[0]).IsTypeOf<EnableRecoveryProgress.Starting>();
         // the recovery state stays incomplete, the test users have no cross signing keys
         await Assert.That(await encryption.BackupExistsOnServer()).IsTrue();
     }
@@ -90,7 +88,7 @@ public class ProgressTests(Homeserver homeserver)
         await encryption.WaitForBackupUploadSteadyStateAsync(progress);
 
         // Assert
-        await Assert.That(progress.Values.OfType<BackupUploadState.Error>()).IsEmpty();
+        await Assert.That(progress.GetValues().OfType<BackupUploadState.Error>()).IsEmpty();
     }
 
     /// <summary>
@@ -101,14 +99,11 @@ public class ProgressTests(Homeserver homeserver)
         private readonly Lock _lock = new();
         private readonly List<T> _values = [];
 
-        public List<T> Values
+        public List<T> GetValues()
         {
-            get
+            lock (_lock)
             {
-                lock (_lock)
-                {
-                    return [.. _values];
-                }
+                return [.. _values];
             }
         }
 
