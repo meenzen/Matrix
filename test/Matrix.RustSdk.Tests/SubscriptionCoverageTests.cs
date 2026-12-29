@@ -23,7 +23,7 @@ public class SubscriptionCoverageTests
         ["Client.SetDelegate"] = "ClientDelegate has two methods, it isn't a stream",
         ["Client.RunSearchBackfill"] = "background task without a listener, not a stream",
         ["Room.SubscribeToMembersUpdates"] =
-            "the listener has no payload, the members have to be reloaded: candidate for a helper yielding the members",
+            "the listener has no payload, there is nothing to yield: used like in the SDK",
         ["Room.SubscribeToMessageLikeEvents"] =
             "the event type of the caller replaces the native one, hand written: Room.WatchMessageLikeEventsAsync",
         ["Room.SubscribeToStateEvents"] =

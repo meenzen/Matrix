@@ -27063,7 +27063,7 @@ public interface IClient
     /// The [`HttpClient`] used by this client, sharing its HTTP settings,
     /// request config and concurrency limits.
     /// </summary>
-    HttpClient HttpClient();
+    MatrixHttpClient HttpClient();
 
     /// <exception cref="ClientException"></exception>
     Task IgnoreUser(string @userId);
@@ -29632,10 +29632,10 @@ public class Client : IClient, IDisposable
     /// The [`HttpClient`] used by this client, sharing its HTTP settings,
     /// request config and concurrency limits.
     /// </summary>
-    public HttpClient HttpClient()
+    public MatrixHttpClient HttpClient()
     {
         return CallWithPointer(thisPtr =>
-            FfiConverterTypeHttpClient.INSTANCE.Lift(
+            FfiConverterTypeMatrixHttpClient.INSTANCE.Lift(
                 _UniffiHelpers.RustCall(
                     (ref UniffiRustCallStatus _status) =>
                         _UniFFILib.uniffi_matrix_sdk_ffi_fn_method_client_http_client(thisPtr, ref _status)
@@ -36458,221 +36458,6 @@ class FfiConverterTypeHttpCertificate : FfiConverter<HttpCertificate, ulong>
     }
 }
 
-/// <summary>
-/// A standalone HTTP client, configured with the same [`HttpSettings`] and
-/// [`RequestConfig`] as the ones used by a `Client`, including its retry
-/// behaviour, certificates, user-agent, etc.
-/// </summary>
-public interface IHttpClient
-{
-    /// <summary>
-    /// Send a `GET` request to `url` and return the raw bytes of the
-    /// response.
-    ///
-    /// Note: When an HTTP error occurs, the error response can be found in the
-    /// `HttpClientError::GetUrl`'s `details` field.
-    /// </summary>
-    /// <exception cref="HttpClientException"></exception>
-    Task<byte[]> GetUrl(string @url);
-}
-
-/// <summary>
-/// A standalone HTTP client, configured with the same [`HttpSettings`] and
-/// [`RequestConfig`] as the ones used by a `Client`, including its retry
-/// behaviour, certificates, user-agent, etc.
-/// </summary>
-public class HttpClient : IHttpClient, IDisposable
-{
-    protected ulong pointer;
-    private int _wasDestroyed = 0;
-    private long _callCounter = 1;
-
-    public HttpClient(ulong pointer)
-    {
-        this.pointer = pointer;
-    }
-
-    ~HttpClient()
-    {
-        Destroy();
-    }
-
-    protected void FreeRustArcPtr()
-    {
-        _UniffiHelpers.RustCall(
-            (ref UniffiRustCallStatus status) =>
-            {
-                _UniFFILib.uniffi_matrix_sdk_ffi_fn_free_httpclient(this.pointer, ref status);
-            }
-        );
-    }
-
-    protected ulong CloneRustArcPtr()
-    {
-        return _UniffiHelpers.RustCall(
-            (ref UniffiRustCallStatus status) =>
-            {
-                return _UniFFILib.uniffi_matrix_sdk_ffi_fn_clone_httpclient(this.pointer, ref status);
-            }
-        );
-    }
-
-    public void Destroy()
-    {
-        // Only allow a single call to this method.
-        if (Interlocked.CompareExchange(ref _wasDestroyed, 1, 0) == 0)
-        {
-            // This decrement always matches the initial count of 1 given at creation time.
-            if (Interlocked.Decrement(ref _callCounter) == 0)
-            {
-                FreeRustArcPtr();
-            }
-        }
-    }
-
-    public void Dispose()
-    {
-        Destroy();
-        GC.SuppressFinalize(this); // Suppress finalization to avoid unnecessary GC overhead.
-    }
-
-    private void IncrementCallCounter()
-    {
-        // Check and increment the call counter, to keep the object alive.
-        // This needs a compare-and-set retry loop in case of concurrent updates.
-        long count;
-        do
-        {
-            count = Interlocked.Read(ref _callCounter);
-            if (count == 0L)
-                throw new System.ObjectDisposedException(
-                    String.Format("'{0}' object has already been destroyed", this.GetType().Name)
-                );
-            if (count == long.MaxValue)
-                throw new System.OverflowException(
-                    String.Format("'{0}' call counter would overflow", this.GetType().Name)
-                );
-        } while (Interlocked.CompareExchange(ref _callCounter, count + 1, count) != count);
-    }
-
-    private void DecrementCallCounter()
-    {
-        // This decrement always matches the increment we performed above.
-        if (Interlocked.Decrement(ref _callCounter) == 0)
-        {
-            FreeRustArcPtr();
-        }
-    }
-
-    internal void CallWithPointer(Action<ulong> action)
-    {
-        IncrementCallCounter();
-        try
-        {
-            action(CloneRustArcPtr());
-        }
-        finally
-        {
-            DecrementCallCounter();
-        }
-    }
-
-    internal T CallWithPointer<T>(Func<ulong, T> func)
-    {
-        IncrementCallCounter();
-        try
-        {
-            return func(CloneRustArcPtr());
-        }
-        finally
-        {
-            DecrementCallCounter();
-        }
-    }
-
-    /// <summary>
-    /// Send a `GET` request to `url` and return the raw bytes of the
-    /// response.
-    ///
-    /// Note: When an HTTP error occurs, the error response can be found in the
-    /// `HttpClientError::GetUrl`'s `details` field.
-    /// </summary>
-    /// <exception cref="HttpClientException"></exception>
-    public async Task<byte[]> GetUrl(string @url)
-    {
-        return await _UniFFIAsync.UniffiRustCallAsync(
-            // Get rust future
-            CallWithPointer(thisPtr =>
-            {
-                return _UniFFILib.uniffi_matrix_sdk_ffi_fn_method_httpclient_get_url(
-                    thisPtr,
-                    FfiConverterString.INSTANCE.Lower(@url)
-                );
-            }),
-            // Poll
-            (ulong future, IntPtr continuation, ulong data) =>
-                _UniFFILib.ffi_matrix_sdk_ffi_rust_future_poll_rust_buffer(future, continuation, data),
-            // Complete
-            (ulong future, ref UniffiRustCallStatus status) =>
-            {
-                return _UniFFILib.ffi_matrix_sdk_ffi_rust_future_complete_rust_buffer(future, ref status);
-            },
-            // Free
-            (ulong future) => _UniFFILib.ffi_matrix_sdk_ffi_rust_future_free_rust_buffer(future),
-            // Lift
-            (result) => FfiConverterByteArray.INSTANCE.Lift(result),
-            // Error
-            FfiConverterTypeHttpClientError.INSTANCE
-        );
-    }
-
-    /// <exception cref="HttpClientException"></exception>
-    public static HttpClient FromSettings(HttpSettings @httpSettings, RequestConfig @requestConfig)
-    {
-        return new HttpClient(
-            _UniffiHelpers.RustCallWithError(
-                FfiConverterTypeHttpClientError.INSTANCE,
-                (ref UniffiRustCallStatus _status) =>
-                    _UniFFILib.uniffi_matrix_sdk_ffi_fn_constructor_httpclient_from_settings(
-                        FfiConverterTypeHttpSettings.INSTANCE.Lower(@httpSettings),
-                        FfiConverterTypeRequestConfig.INSTANCE.Lower(@requestConfig),
-                        ref _status
-                    )
-            )
-        );
-    }
-}
-
-class FfiConverterTypeHttpClient : FfiConverter<HttpClient, ulong>
-{
-    public static FfiConverterTypeHttpClient INSTANCE = new FfiConverterTypeHttpClient();
-
-    public override ulong Lower(HttpClient value)
-    {
-        return value.CallWithPointer(thisPtr => thisPtr);
-    }
-
-    public override HttpClient Lift(ulong value)
-    {
-        return new HttpClient(value);
-    }
-
-    public override HttpClient Read(BigEndianStream stream)
-    {
-        return Lift(stream.ReadULong());
-    }
-
-    public override int AllocationSize(HttpClient value)
-    {
-        return 8;
-    }
-
-    public override void Write(HttpClient value, BigEndianStream stream)
-    {
-        stream.WriteULong(Lower(value));
-    }
-}
-
 public interface IIdentityResetHandle
 {
     /// <summary>
@@ -38579,6 +38364,221 @@ class FfiConverterTypeLoginWithQrCodeTask : FfiConverter<LoginWithQrCodeTask, ul
     }
 
     public override void Write(LoginWithQrCodeTask value, BigEndianStream stream)
+    {
+        stream.WriteULong(Lower(value));
+    }
+}
+
+/// <summary>
+/// A standalone HTTP client, configured with the same [`HttpSettings`] and
+/// [`RequestConfig`] as the ones used by a `Client`, including its retry
+/// behaviour, certificates, user-agent, etc.
+/// </summary>
+public interface IMatrixHttpClient
+{
+    /// <summary>
+    /// Send a `GET` request to `url` and return the raw bytes of the
+    /// response.
+    ///
+    /// Note: When an HTTP error occurs, the error response can be found in the
+    /// `HttpClientError::GetUrl`'s `details` field.
+    /// </summary>
+    /// <exception cref="HttpClientException"></exception>
+    Task<byte[]> GetUrl(string @url);
+}
+
+/// <summary>
+/// A standalone HTTP client, configured with the same [`HttpSettings`] and
+/// [`RequestConfig`] as the ones used by a `Client`, including its retry
+/// behaviour, certificates, user-agent, etc.
+/// </summary>
+public class MatrixHttpClient : IMatrixHttpClient, IDisposable
+{
+    protected ulong pointer;
+    private int _wasDestroyed = 0;
+    private long _callCounter = 1;
+
+    public MatrixHttpClient(ulong pointer)
+    {
+        this.pointer = pointer;
+    }
+
+    ~MatrixHttpClient()
+    {
+        Destroy();
+    }
+
+    protected void FreeRustArcPtr()
+    {
+        _UniffiHelpers.RustCall(
+            (ref UniffiRustCallStatus status) =>
+            {
+                _UniFFILib.uniffi_matrix_sdk_ffi_fn_free_httpclient(this.pointer, ref status);
+            }
+        );
+    }
+
+    protected ulong CloneRustArcPtr()
+    {
+        return _UniffiHelpers.RustCall(
+            (ref UniffiRustCallStatus status) =>
+            {
+                return _UniFFILib.uniffi_matrix_sdk_ffi_fn_clone_httpclient(this.pointer, ref status);
+            }
+        );
+    }
+
+    public void Destroy()
+    {
+        // Only allow a single call to this method.
+        if (Interlocked.CompareExchange(ref _wasDestroyed, 1, 0) == 0)
+        {
+            // This decrement always matches the initial count of 1 given at creation time.
+            if (Interlocked.Decrement(ref _callCounter) == 0)
+            {
+                FreeRustArcPtr();
+            }
+        }
+    }
+
+    public void Dispose()
+    {
+        Destroy();
+        GC.SuppressFinalize(this); // Suppress finalization to avoid unnecessary GC overhead.
+    }
+
+    private void IncrementCallCounter()
+    {
+        // Check and increment the call counter, to keep the object alive.
+        // This needs a compare-and-set retry loop in case of concurrent updates.
+        long count;
+        do
+        {
+            count = Interlocked.Read(ref _callCounter);
+            if (count == 0L)
+                throw new System.ObjectDisposedException(
+                    String.Format("'{0}' object has already been destroyed", this.GetType().Name)
+                );
+            if (count == long.MaxValue)
+                throw new System.OverflowException(
+                    String.Format("'{0}' call counter would overflow", this.GetType().Name)
+                );
+        } while (Interlocked.CompareExchange(ref _callCounter, count + 1, count) != count);
+    }
+
+    private void DecrementCallCounter()
+    {
+        // This decrement always matches the increment we performed above.
+        if (Interlocked.Decrement(ref _callCounter) == 0)
+        {
+            FreeRustArcPtr();
+        }
+    }
+
+    internal void CallWithPointer(Action<ulong> action)
+    {
+        IncrementCallCounter();
+        try
+        {
+            action(CloneRustArcPtr());
+        }
+        finally
+        {
+            DecrementCallCounter();
+        }
+    }
+
+    internal T CallWithPointer<T>(Func<ulong, T> func)
+    {
+        IncrementCallCounter();
+        try
+        {
+            return func(CloneRustArcPtr());
+        }
+        finally
+        {
+            DecrementCallCounter();
+        }
+    }
+
+    /// <summary>
+    /// Send a `GET` request to `url` and return the raw bytes of the
+    /// response.
+    ///
+    /// Note: When an HTTP error occurs, the error response can be found in the
+    /// `HttpClientError::GetUrl`'s `details` field.
+    /// </summary>
+    /// <exception cref="HttpClientException"></exception>
+    public async Task<byte[]> GetUrl(string @url)
+    {
+        return await _UniFFIAsync.UniffiRustCallAsync(
+            // Get rust future
+            CallWithPointer(thisPtr =>
+            {
+                return _UniFFILib.uniffi_matrix_sdk_ffi_fn_method_httpclient_get_url(
+                    thisPtr,
+                    FfiConverterString.INSTANCE.Lower(@url)
+                );
+            }),
+            // Poll
+            (ulong future, IntPtr continuation, ulong data) =>
+                _UniFFILib.ffi_matrix_sdk_ffi_rust_future_poll_rust_buffer(future, continuation, data),
+            // Complete
+            (ulong future, ref UniffiRustCallStatus status) =>
+            {
+                return _UniFFILib.ffi_matrix_sdk_ffi_rust_future_complete_rust_buffer(future, ref status);
+            },
+            // Free
+            (ulong future) => _UniFFILib.ffi_matrix_sdk_ffi_rust_future_free_rust_buffer(future),
+            // Lift
+            (result) => FfiConverterByteArray.INSTANCE.Lift(result),
+            // Error
+            FfiConverterTypeHttpClientError.INSTANCE
+        );
+    }
+
+    /// <exception cref="HttpClientException"></exception>
+    public static MatrixHttpClient FromSettings(HttpSettings @httpSettings, RequestConfig @requestConfig)
+    {
+        return new MatrixHttpClient(
+            _UniffiHelpers.RustCallWithError(
+                FfiConverterTypeHttpClientError.INSTANCE,
+                (ref UniffiRustCallStatus _status) =>
+                    _UniFFILib.uniffi_matrix_sdk_ffi_fn_constructor_httpclient_from_settings(
+                        FfiConverterTypeHttpSettings.INSTANCE.Lower(@httpSettings),
+                        FfiConverterTypeRequestConfig.INSTANCE.Lower(@requestConfig),
+                        ref _status
+                    )
+            )
+        );
+    }
+}
+
+class FfiConverterTypeMatrixHttpClient : FfiConverter<MatrixHttpClient, ulong>
+{
+    public static FfiConverterTypeMatrixHttpClient INSTANCE = new FfiConverterTypeMatrixHttpClient();
+
+    public override ulong Lower(MatrixHttpClient value)
+    {
+        return value.CallWithPointer(thisPtr => thisPtr);
+    }
+
+    public override MatrixHttpClient Lift(ulong value)
+    {
+        return new MatrixHttpClient(value);
+    }
+
+    public override MatrixHttpClient Read(BigEndianStream stream)
+    {
+        return Lift(stream.ReadULong());
+    }
+
+    public override int AllocationSize(MatrixHttpClient value)
+    {
+        return 8;
+    }
+
+    public override void Write(MatrixHttpClient value, BigEndianStream stream)
     {
         stream.WriteULong(Lower(value));
     }

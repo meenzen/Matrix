@@ -5,8 +5,6 @@ using DotNet.Testcontainers.Builders;
 using DotNet.Testcontainers.Containers;
 using Matrix.RustSdk.Bindings;
 using TUnit.Core.Interfaces;
-// the bindings have a HttpClient too
-using HttpClient = System.Net.Http.HttpClient;
 
 namespace Matrix.RustSdk.Testing;
 
