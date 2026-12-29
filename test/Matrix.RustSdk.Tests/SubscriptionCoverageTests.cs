@@ -22,6 +22,8 @@ public class SubscriptionCoverageTests
             "the listener is passed to RoomList.LoadingState, hand written: RoomList.WatchLoadingStateAsync",
         ["Client.SetDelegate"] = "ClientDelegate has two methods, it isn't a stream",
         ["Client.RunSearchBackfill"] = "background task without a listener, not a stream",
+        ["Room.SubscribeToMembersUpdates"] =
+            "the listener has no payload, the members have to be reloaded: candidate for a helper yielding the members",
         ["Room.SubscribeToMessageLikeEvents"] =
             "the event type of the caller replaces the native one, hand written: Room.WatchMessageLikeEventsAsync",
         ["Room.SubscribeToStateEvents"] =
@@ -43,6 +45,8 @@ public class SubscriptionCoverageTests
         ["RoomList.EntriesWithDynamicAdapters"] = "hand written: RoomList.WatchRoomDiffsAsync",
         ["RoomList.LoadingState"] = "hand written: RoomList.WatchLoadingStateAsync",
         ["Client.UploadMedia"] = "hand written: Client.UploadMediaAsync with an IProgress<T>",
+        ["Client.GetMediaContent"] = "optional download progress: candidate for a helper with an IProgress<T>",
+        ["Client.GetMediaFile"] = "optional download progress: candidate for a helper with an IProgress<T>",
         ["Encryption.EnableRecovery"] = "hand written: Encryption.EnableRecoveryAsync with an IProgress<T>",
         ["Encryption.WaitForBackupUploadSteadyState"] =
             "hand written: Encryption.WaitForBackupUploadSteadyStateAsync with an IProgress<T>",

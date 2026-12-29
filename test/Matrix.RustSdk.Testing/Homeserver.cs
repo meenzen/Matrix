@@ -5,6 +5,8 @@ using DotNet.Testcontainers.Builders;
 using DotNet.Testcontainers.Containers;
 using Matrix.RustSdk.Bindings;
 using TUnit.Core.Interfaces;
+// the bindings have a HttpClient too
+using HttpClient = System.Net.Http.HttpClient;
 
 namespace Matrix.RustSdk.Testing;
 
@@ -127,7 +129,7 @@ public sealed class Homeserver : IAsyncInitializer, IAsyncDisposable
     {
         Client client = await new ClientBuilder()
             .HomeserverUrl(Url)
-            .SlidingSyncVersionBuilder(SlidingSyncVersionBuilder.Native)
+            .SlidingSyncVersionBuilder(SlidingSyncVersionBuilder.Unstable)
             .InMemoryStore()
             .Build();
         _clients.Add(client);

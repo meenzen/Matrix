@@ -40,7 +40,7 @@ public class MediaTests(Homeserver homeserver)
         );
         using (MediaSource source = MediaSource.FromJson(uploaded.Media!.SourceJson))
         {
-            byte[] content = await peer.Client.GetMediaContent(source);
+            byte[] content = await peer.Client.GetMediaContent(source, null);
             await Assert.That(System.Text.Encoding.UTF8.GetString(content)).IsEqualTo("notes from the terminal");
         }
 

@@ -77,6 +77,20 @@ internal sealed record SessionFile
 }
 
 /// <summary>
+/// The <see cref="Bindings.SlidingSyncVersion"/> of a session, the names are part of the file format.
+/// </summary>
+internal enum StoredSlidingSyncVersion
+{
+    None,
+
+    /// <summary>
+    /// <see cref="SlidingSyncVersion.Unstable"/>, which the SDK called native before 0.20.
+    /// </summary>
+    Native,
+    Stable,
+}
+
+/// <summary>
 /// A <see cref="Bindings.Session"/> in <c>session.json</c>, with names of its own so SDK updates don't change the file
 /// format.
 /// </summary>
@@ -87,7 +101,7 @@ internal sealed record StoredSession(
     string DeviceId,
     string HomeserverUrl,
     string? OauthData,
-    SlidingSyncVersion SlidingSyncVersion
+    StoredSlidingSyncVersion SlidingSyncVersion
 )
 {
     public static StoredSession From(Session session) =>
@@ -98,11 +112,31 @@ internal sealed record StoredSession(
             session.DeviceId,
             session.HomeserverUrl,
             session.OauthData,
-            session.SlidingSyncVersion
+            session.SlidingSyncVersion switch
+            {
+                Bindings.SlidingSyncVersion.None => StoredSlidingSyncVersion.None,
+                Bindings.SlidingSyncVersion.Unstable => StoredSlidingSyncVersion.Native,
+                Bindings.SlidingSyncVersion.Stable => StoredSlidingSyncVersion.Stable,
+                _ => throw new ArgumentOutOfRangeException(nameof(session), session.SlidingSyncVersion, null),
+            }
         );
 
     public Session ToSession() =>
-        new(AccessToken, RefreshToken, UserId, DeviceId, HomeserverUrl, OauthData, SlidingSyncVersion);
+        new(
+            AccessToken,
+            RefreshToken,
+            UserId,
+            DeviceId,
+            HomeserverUrl,
+            OauthData,
+            SlidingSyncVersion switch
+            {
+                StoredSlidingSyncVersion.None => Bindings.SlidingSyncVersion.None,
+                StoredSlidingSyncVersion.Native => Bindings.SlidingSyncVersion.Unstable,
+                StoredSlidingSyncVersion.Stable => Bindings.SlidingSyncVersion.Stable,
+                _ => throw new InvalidOperationException($"Unknown sliding sync version {SlidingSyncVersion}."),
+            }
+        );
 }
 
 [JsonSourceGenerationOptions(

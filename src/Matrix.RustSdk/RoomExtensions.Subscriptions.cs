@@ -28,6 +28,26 @@ public static partial class RoomExtensions
     );
 
     /// <summary>
+    /// Watches how long the messages of the room are kept (MSC1763), the retention policy of the room within the limits
+    /// of the homeserver. Yields the policy, starting with the current one, then each time it changes.
+    /// </summary>
+    /// <param name="room">The room.</param>
+    /// <include file="Subscriptions/Subscriptions.xml" path="docs/cancellationToken/*"/>
+    /// <remarks>
+    /// <include file="Subscriptions/Subscriptions.xml" path="docs/state/*"/>
+    /// <para>
+    /// The value is <see langword="null"/> if the room has no policy. This makes no request to the homeserver: the value
+    /// is also <see langword="null"/> until the client got its configuration, which
+    /// <see cref="Client.FetchRetentionConfiguration"/> requests.
+    /// </para>
+    /// </remarks>
+    [Subscription(nameof(Room.SubscribeToEffectiveRetention), SubscriptionBuffer.Latest)]
+    public static partial IAsyncEnumerable<RoomRetentionPolicy?> WatchEffectiveRetentionAsync(
+        this Room room,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
     /// Watches the identity status of the room members. Yields the changes, starting with the members whose identity
     /// needs attention, if there are any.
     /// </summary>

@@ -340,7 +340,7 @@ public sealed class OpenedRoom : IAsyncDisposable
         }
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(target))!);
         using MediaSource source = MediaSource.FromJson(media.SourceJson);
-        byte[] content = await _client.GetMediaContent(source);
+        byte[] content = await _client.GetMediaContent(source, null);
         await File.WriteAllBytesAsync(target, content, CancellationToken.None);
         return target;
     }

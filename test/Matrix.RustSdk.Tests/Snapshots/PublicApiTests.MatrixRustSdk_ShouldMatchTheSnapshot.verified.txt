@@ -60,6 +60,7 @@ namespace Matrix.RustSdk.Bindings
         public static System.Threading.Tasks.Task<Matrix.RustSdk.Bindings.RoomMember[]> GetCachedMembersAsync(this Matrix.RustSdk.Bindings.Room room) { }
         public static System.Threading.Tasks.Task<Matrix.RustSdk.Bindings.RoomMember[]> GetMembersAsync(this Matrix.RustSdk.Bindings.Room room) { }
         public static System.Collections.Generic.IAsyncEnumerable<string> WatchCallDeclinesAsync(this Matrix.RustSdk.Bindings.Room room, string rtcNotificationEventId, System.Threading.CancellationToken cancellationToken = default) { }
+        public static System.Collections.Generic.IAsyncEnumerable<Matrix.RustSdk.Bindings.RoomRetentionPolicy?> WatchEffectiveRetentionAsync(this Matrix.RustSdk.Bindings.Room room, System.Threading.CancellationToken cancellationToken = default) { }
         public static System.Collections.Generic.IAsyncEnumerable<Matrix.RustSdk.Bindings.IdentityStatusChange[]> WatchIdentityStatusChangesAsync(this Matrix.RustSdk.Bindings.Room room, System.Threading.CancellationToken cancellationToken = default) { }
         public static System.Collections.Generic.IAsyncEnumerable<Matrix.RustSdk.Bindings.KnockRequest[]> WatchKnockRequestsAsync(this Matrix.RustSdk.Bindings.Room room, System.Threading.CancellationToken cancellationToken = default) { }
         public static System.Collections.Generic.IAsyncEnumerable<Matrix.RustSdk.Bindings.RoomMessageLikeEvent> WatchMessageLikeEventsAsync(this Matrix.RustSdk.Bindings.Room room, Matrix.RustSdk.Bindings.RumaEvents.MessageLikeEventType eventType, System.Threading.CancellationToken cancellationToken = default) { }
@@ -119,6 +120,7 @@ namespace Matrix.RustSdk.Bindings
         public static System.Threading.Tasks.Task SendNoticeAsync(this Matrix.RustSdk.Bindings.Timeline timeline, string body, string? inReplyTo = null) { }
         public static System.Threading.Tasks.Task SendTextAsync(this Matrix.RustSdk.Bindings.Timeline timeline, string body, string? inReplyTo = null) { }
         public static System.Collections.Generic.IAsyncEnumerable<Matrix.RustSdk.Bindings.Sdk.PaginationStatus> WatchBackPaginationStatusAsync(this Matrix.RustSdk.Bindings.Timeline timeline, System.Threading.CancellationToken cancellationToken = default) { }
+        public static System.Collections.Generic.IAsyncEnumerable<string?> WatchFullyReadEventIdAsync(this Matrix.RustSdk.Bindings.Timeline timeline, System.Threading.CancellationToken cancellationToken = default) { }
         public static System.Collections.Generic.IAsyncEnumerable<Matrix.RustSdk.Bindings.EventTimelineItem> WatchIncomingMessagesAsync(this Matrix.RustSdk.Bindings.Timeline timeline, System.Threading.CancellationToken cancellationToken = default) { }
         public static System.Collections.Generic.IAsyncEnumerable<Matrix.RustSdk.VectorDiff<Matrix.RustSdk.Bindings.TimelineItem>[]> WatchItemDiffsAsync(this Matrix.RustSdk.Bindings.Timeline timeline, System.Threading.CancellationToken cancellationToken = default) { }
     }

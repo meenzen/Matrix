@@ -32,7 +32,7 @@ public sealed class ClientStoreOptions
     /// called for every client the helper builds, before the helper sets the homeserver and the store.
     /// </summary>
     /// <remarks>
-    /// A login uses <see cref="SlidingSyncVersionBuilder.DiscoverNative"/> unless this callback sets another version,
+    /// A login uses <see cref="SlidingSyncVersionBuilder.DiscoverUnstable"/> unless this callback sets another version,
     /// so the client can sync with <see cref="Client.SyncService"/>. It fails on homeservers without simplified sliding
     /// sync (MSC4186), clients that only use <see cref="Client.SyncOnceV2"/> can set
     /// <see cref="SlidingSyncVersionBuilder.None"/>. A restore uses the version stored with the session.

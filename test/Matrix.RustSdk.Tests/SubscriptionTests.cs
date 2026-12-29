@@ -115,6 +115,37 @@ public class SubscriptionTests(Homeserver homeserver)
     }
 
     [Test]
+    public async Task EffectiveRetention_ShouldStartWithNullWithoutConfiguration()
+    {
+        // Arrange
+        using Room room = await CreateRoomAsync("retention");
+        using CancellationTokenSource timeout = new(Poll.DefaultTimeout);
+
+        // Act
+        // the configuration of the homeserver was never fetched
+        RoomRetentionPolicy? policy = await room.WatchEffectiveRetentionAsync(timeout.Token).FirstAsync(timeout.Token);
+
+        // Assert
+        await Assert.That(policy).IsNull();
+    }
+
+    [Test]
+    public async Task FullyReadEventId_ShouldStartWithTheCurrentValue()
+    {
+        // Arrange
+        using Room room = await CreateRoomAsync("fully-read");
+        using Timeline timeline = await room.Timeline();
+        using CancellationTokenSource timeout = new(Poll.DefaultTimeout);
+
+        // Act
+        // nothing syncs, the marker doesn't move
+        string? eventId = await timeline.WatchFullyReadEventIdAsync(timeout.Token).FirstAsync(timeout.Token);
+
+        // Assert
+        await Assert.That(eventId).IsEqualTo(timeline.FullyReadEventId());
+    }
+
+    [Test]
     public async Task RoomInfo_ShouldStartWithTheCurrentInfo()
     {
         // Arrange

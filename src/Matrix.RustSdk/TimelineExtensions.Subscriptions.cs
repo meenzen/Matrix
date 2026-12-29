@@ -41,4 +41,25 @@ public static partial class TimelineExtensions
         this Timeline timeline,
         CancellationToken cancellationToken = default
     );
+
+    /// <summary>
+    /// Watches up to where the user has read the timeline. Yields the id of the closest visible event at or before the
+    /// fully read marker, starting with the current one, then each time it changes.
+    /// </summary>
+    /// <param name="timeline">The timeline.</param>
+    /// <include file="Subscriptions/Subscriptions.xml" path="docs/cancellationToken/*"/>
+    /// <remarks>
+    /// <include file="Subscriptions/Subscriptions.xml" path="docs/state/*"/>
+    /// <para>
+    /// If no such event is loaded it is the id of the event the marker points to, which may not be in the timeline. Without
+    /// a marker the latest read receipt of the user is used, the value is <see langword="null"/> if there is neither or
+    /// the timeline doesn't track it.
+    /// </para>
+    /// </remarks>
+    /// <seealso cref="Timeline.FullyReadEventId"/>
+    [Subscription(nameof(Timeline.SubscribeToFullyReadEventId), SubscriptionBuffer.Latest)]
+    public static partial IAsyncEnumerable<string?> WatchFullyReadEventIdAsync(
+        this Timeline timeline,
+        CancellationToken cancellationToken = default
+    );
 }
