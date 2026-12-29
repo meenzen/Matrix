@@ -7,8 +7,9 @@ matrix-rust-sdk.
 
 ## Layout
 
-- `external/matrix-rust-sdk`: submodule, pinned to a `matrix-sdk-ffi/*` release (`MatrixSdkFfiTag` in
-  `Directory.Build.props` has to match, `scripts/check-sdk-version.sh` verifies it)
+- `external/matrix-rust-sdk`: submodule, pinned to a `matrix-sdk-ffi-X.Y.Z` or `matrix-sdk-ffi/*` tag, whichever has
+  the newest commit (`MatrixSdkFfiTag` in `Directory.Build.props` has to match, `scripts/check-sdk-version.sh` verifies
+  it)
 - `src/Matrix.RustSdk.Bindings`: the generated bindings (`*.cs`, committed) and `uniffi.toml`
 - `src/Matrix.RustSdk.Bindings.Native.*`: packages containing only the native libraries, shared logic in
   `src/Native.targets`
@@ -20,7 +21,7 @@ matrix-rust-sdk.
 - `example/`: example apps referencing the bindings from source, each tested by `test/<example>.Tests`
 - `scripts/`: local development scripts, `.github/scripts/`: scripts used by CI
 - `.github/workflows/`: `build.yml` (PRs and main), `packages.yml` (reusable: native builds for all platforms, tests,
-  packing), `nuget.yml` (manual publishing), `check-updates.yml` (daily issue for new matrix-rust-sdk snapshots and
+  packing), `nuget.yml` (manual publishing), `check-updates.yml` (daily issue for new matrix-rust-sdk releases and
   uniffi-bindgen-cs releases), `codeql.yml`
 
 ## Development

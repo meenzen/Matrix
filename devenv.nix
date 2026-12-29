@@ -7,12 +7,12 @@
 }: {
   # https://devenv.sh/basics/
   env = {
-    # The revision is the commit of the release v0.12.0+v0.32.0, patches/uniffi-bindgen-cs/*.patch are applied on top
+    # The revision is the commit of the release v0.12.1+v0.32.2, patches/uniffi-bindgen-cs/*.patch are applied on top
     # (async callback interface return types, https://github.com/NordSecurity/uniffi-bindgen-cs/pull/166). The version
     # is only used for the release notes (.github/scripts/create-release.sh).
-    UNIFFI_BINDGEN_CS_VERSION = "0.12.0";
-    UNIFFI_BINDGEN_CS_REV = "fc32e9bbf91ee66b0b92241f575cbce1bf5e3151";
-    UNIFFI_RS_VERSION = "0.32.0";
+    UNIFFI_BINDGEN_CS_VERSION = "0.12.1";
+    UNIFFI_BINDGEN_CS_REV = "b9c7a749336545753068aff0e454cefe392ae22d";
+    UNIFFI_RS_VERSION = "0.32.2";
     # apphosts prefer DOTNET_ROOT_<ARCH> over DOTNET_ROOT, a value inherited from outside the shell (e.g. a system wide
     # .NET on NixOS) makes them load that runtime, which can be linked against a different glibc than the apphost
     DOTNET_ROOT_X64 = config.env.DOTNET_ROOT;

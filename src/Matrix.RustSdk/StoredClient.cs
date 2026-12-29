@@ -450,7 +450,7 @@ public sealed class StoredClient : IAsyncDisposable, IDisposable
                 directory,
                 options,
                 // the SyncService needs simplified sliding sync, the session stores the discovered version
-                defaults: builder => builder.SlidingSyncVersionBuilder(SlidingSyncVersionBuilder.DiscoverNative),
+                defaults: builder => builder.SlidingSyncVersionBuilder(SlidingSyncVersionBuilder.DiscoverUnstable),
                 required: builder => builder.ServerNameOrHomeserverUrl(homeserver)
             )
             .ConfigureAwait(false);

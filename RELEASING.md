@@ -48,7 +48,7 @@ is unchanged), so:
 | Fixes to packaging, CI or the bindings generation, same API    | patch, automatic via the git height       |
 | A stable, hand-written API in `Matrix.RustSdk`                 | consider `1.0`                            |
 
-The `matrix-sdk-ffi` release the bindings are generated from is `MatrixSdkFfiTag` in `Directory.Build.props`. It ends
+The matrix-rust-sdk tag the bindings are generated from is `MatrixSdkFfiTag` in `Directory.Build.props`. It ends
 up in the release notes of every package and in the `MatrixSdkFfiTag` assembly metadata of the bindings, and CI checks
 that it matches the `external/matrix-rust-sdk` submodule (`scripts/check-sdk-version.sh`).
 
@@ -137,13 +137,22 @@ it. The cargo-about version is pinned in the pack job and should match devenv.
 
 ## Updating matrix-rust-sdk
 
+matrix-rust-sdk has two kinds of tags that contain the `matrix-sdk-ffi` crate, the one with the **newest commit** is the
+update target:
+
+- `matrix-sdk-ffi-X.Y.Z`: the regular releases, security fixes are released this way
+- `matrix-sdk-ffi/YYYYMMDD`: snapshots, only created when the Element X apps need out-of-band changes
+
+Only compare the highest version of each kind: patch releases of older versions can have newer commits than the latest
+release.
+
 The uniffi version of matrix-rust-sdk has to match the one [uniffi-bindgen-cs](https://github.com/NordSecurity/uniffi-bindgen-cs)
 is built for, otherwise the generated bindings don't work. uniffi-bindgen-cs usually lags behind, so the newest
-`matrix-sdk-ffi` release is often not usable yet.
+matrix-rust-sdk tag is often not usable yet.
 
-The `check-updates.yml` workflow checks daily for new `matrix-sdk-ffi/*` snapshots and uniffi-bindgen-cs releases and
-keeps an issue for each open with the uniffi versions and whether they are compatible
-(`.github/scripts/check-updates.sh`, `DRY_RUN=1` prints the issues locally instead).
+The `check-updates.yml` workflow checks daily for both kinds of tags and new uniffi-bindgen-cs releases and keeps an
+issue for each open with the uniffi versions and whether they are compatible (`.github/scripts/check-updates.sh`,
+`DRY_RUN=1` prints the issues locally instead).
 
 1. Find the latest uniffi-bindgen-cs release, its tag names the uniffi version (`vX.Y.Z+vA.B.C` targets uniffi `A.B.C`):
 
@@ -151,21 +160,26 @@ keeps an issue for each open with the uniffi versions and whether they are compa
    git ls-remote --tags https://github.com/NordSecurity/uniffi-bindgen-cs | grep -v '\^{}' | sort -V -k2 | tail -3
    ```
 
-2. Find the newest `matrix-sdk-ffi/*` release using a compatible uniffi version (same `A.B`):
+2. Find the newest tag using a compatible uniffi version (same `A.B`), the list is sorted by commit date:
 
    ```bash
-   for t in $(git ls-remote --tags https://github.com/matrix-org/matrix-rust-sdk 'matrix-sdk-ffi/*' \
-       | awk '{print $2}' | grep -v '\^{}' | sed 's#refs/tags/##' | sort -V | tail -10); do
-     echo "$t $(curl -fsSL "https://raw.githubusercontent.com/matrix-org/matrix-rust-sdk/$t/Cargo.toml" \
+   sdk_tags() {
+     git ls-remote --tags https://github.com/matrix-org/matrix-rust-sdk "$1" \
+       | awk '{print $2}' | grep -v '\^{}' | sed 's#refs/tags/##' | sort -V | tail -5
+   }
+   for t in $(sdk_tags 'matrix-sdk-ffi-[0-9]*') $(sdk_tags 'matrix-sdk-ffi/*'); do
+     date=$(gh api "repos/matrix-org/matrix-rust-sdk/commits/$t" --jq .commit.committer.date)
+     echo "$date $t $(curl -fsSL "https://raw.githubusercontent.com/matrix-org/matrix-rust-sdk/$t/Cargo.toml" \
        | grep -E '^uniffi = ' | grep -oE 'version = "[0-9.]+"')"
-   done
+   done | sort
    ```
 
 3. Update the submodule to that tag and `MatrixSdkFfiTag` in `Directory.Build.props`:
 
    ```bash
-   git -C external/matrix-rust-sdk fetch --depth 1 origin tag matrix-sdk-ffi/YYYYMMDD
-   git -C external/matrix-rust-sdk checkout matrix-sdk-ffi/YYYYMMDD
+   TAG=matrix-sdk-ffi-X.Y.Z # or matrix-sdk-ffi/YYYYMMDD
+   git -C external/matrix-rust-sdk fetch --depth 1 origin tag "$TAG"
+   git -C external/matrix-rust-sdk checkout "$TAG"
    ./scripts/check-sdk-version.sh
    ```
 

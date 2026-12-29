@@ -127,7 +127,7 @@ public sealed class Homeserver : IAsyncInitializer, IAsyncDisposable
     {
         Client client = await new ClientBuilder()
             .HomeserverUrl(Url)
-            .SlidingSyncVersionBuilder(SlidingSyncVersionBuilder.Native)
+            .SlidingSyncVersionBuilder(SlidingSyncVersionBuilder.Unstable)
             .InMemoryStore()
             .Build();
         _clients.Add(client);

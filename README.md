@@ -174,8 +174,8 @@ dotnet test               # runs the tests against a tuwunel homeserver, require
 ```
 
 The uniffi version used by `external/matrix-rust-sdk` has to match the one uniffi-bindgen-cs is built for
-(`UNIFFI_RS_VERSION` in `devenv.nix`). When updating the submodule, pick a `matrix-sdk-ffi/*` tag whose `uniffi`
-version matches the latest uniffi-bindgen-cs release.
+(`UNIFFI_RS_VERSION` in `devenv.nix`). When updating the submodule, pick the newest `matrix-sdk-ffi-X.Y.Z` or
+`matrix-sdk-ffi/*` tag whose `uniffi` version matches the latest uniffi-bindgen-cs release.
 
 ## Releases
 
